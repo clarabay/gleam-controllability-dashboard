@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can an outbreak be contained at its source? · Controllability study</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="data-files.js"></script>
+<script src="dash-shim.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<div class="cs">
+  <header id="top">
+    <h1 class="cs-title">Can an outbreak be contained at its source?</h1>
+    <p class="cs-subtitle">Travel restrictions and mitigation against outbreaks seeded in six cities</p>
+    <p class="cs-lead" id="lead">With no intervention, an outbreak seeded in <b data-draw="lead-place">—</b> becomes global (<span data-draw="lead-def">—</span>) in <b class="dash-skeleton" data-draw="lead-base" data-source="by_source" data-field="baseline">—</b> of runs. The lowest any strategy reaches is <b class="dash-skeleton" data-draw="lead-low" data-source="by_source" data-field="lowest">—</b>, first at <span class="dash-skeleton" data-draw="lead-how">—</span>.</p>
+  </header>
+
+  <nav class="cs-tabs" role="tablist" id="tabs">
+    <button class="cs-tab" type="button" role="tab" data-tab="summary" aria-selected="true">Summary</button>
+    <button class="cs-tab" type="button" role="tab" data-tab="sources" aria-selected="false">Compare sources</button>
+    <button class="cs-tab" type="button" role="tab" data-tab="importations" aria-selected="false">Importations</button>
+    <button class="cs-tab" type="button" role="tab" data-tab="about" aria-selected="false">About</button>
+  </nav>
+
+  <div class="cs-controls cs-sticky" id="controls">
+    <label class="cs-ctl">Trigger type
+      <select class="dash-select" data-param="trigger" aria-label="Trigger type">
+        <option value="per100k">Cases per 100k</option>
+        <option value="absolute">Absolute cases</option>
+      </select></label>
+    <label class="cs-ctl">Source
+      <select class="dash-select" data-param="place" aria-label="Source">
+        <option value="BuenosAires">Buenos Aires (ARG)</option>
+        <option value="Adelaide">Adelaide (AUS)</option>
+        <option value="Akita">Akita (JPN)</option>
+        <option value="Munich">Munich (DEU)</option>
+        <option value="Nairobi">Nairobi (KEN)</option>
+        <option value="StLouis">St. Louis (USA)</option>
+      </select></label>
+    <label class="cs-ctl">Strategy
+      <select class="dash-select" data-param="strategy" aria-label="Strategy">
+        <option value="A">Targeted Travel Restrictions Only</option><option value="B">Targeted Travel Restrictions + Source Mitigation</option><option value="C">Targeted Travel Restrictions + Global Mitigation</option>
+        <option value="D">Blanket Travel Restrictions Only</option><option value="E">Blanket Travel Restrictions + Source Mitigation</option><option value="F">Blanket Travel Restrictions + Global Mitigation</option>
+      </select></label>
+    <label class="cs-ctl">Travel reduction
+      <select class="dash-select" data-param="cut" data-num aria-label="Travel reduction">
+        <option value="0">0%</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option>
+        <option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="99">99%</option>
+      </select></label>
+    <label class="cs-ctl">Trigger threshold
+      <select class="dash-select" data-draw="threshold-select" data-param="threshold" data-num data-source="outcomes" aria-label="Trigger threshold"></select></label>
+  </div>
+  <p class="cs-note" id="controls-note">* Per-100k thresholds marked with a star were not run for every source.</p>
+
+  <details class="cs-stratbox" id="strategies" open>
+    <summary>What the strategies do<span class="cs-strat-hint">each colour is the strategy’s line in the charts</span></summary>
+    <ul class="cs-strats" data-draw="strat-list"></ul>
+  </details>
+
+  <section class="cs-section" id="risk" data-group="summary">
+    <div class="cs-card" id="risk-heat">
+      <h2>Share of runs with a global outbreak, by travel reduction and trigger threshold</h2>
+      <div class="cs-row">
+        <label class="cs-ctl">Global outbreak: more than
+          <span class="cs-ctl-inline">
+            <select class="dash-select" data-param="cutoff" data-num aria-label="Outbreak cutoff">
+              <option value="1">1%</option><option value="2">2%</option><option value="3">3%</option><option value="5">5%</option>
+              <option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option>
+            </select>
+            of
+            <select class="dash-select" data-param="measure" aria-label="Outbreak measure">
+              <option value="pb">basins infected</option>
+              <option value="pc">countries reached</option>
+            </select>
+          </span></label>
+        <label class="cs-ctl">Show as
+          <select class="dash-select" data-param="heat_view" aria-label="Chart type">
+            <option value="heat">Heatmaps</option>
+            <option value="lines">Line plots</option>
+          </select></label>
+        <label class="cs-ctl">Scale (line plots)
+          <select class="dash-select" data-param="prob_scale" aria-label="Scale">
+            <option value="linear">Linear</option>
+            <option value="symlog">Symlog</option>
+          </select></label>
+      </div>
+      <p class="cs-note">The selected source, one panel per strategy. Heatmaps: rows are the travel reduction, columns the trigger threshold, darker for a higher share of the 500 runs; point at a cell for its value, click it to select that scenario. Line plots: one line per travel reduction, darker for bigger reductions. Symlog spreads out shares near 0. Global outbreak: basins are the 3,167 in each run, countries the 228 beyond the source country, and the engine’s own flag is more than 5% of basins; the same definition is used for runs prevented below and for the global outbreak charts on Compare sources.</p>
+      <div class="cs-chart dash-skeleton" data-draw="heat" data-source="outcomes"></div>
+    </div>
+    <div class="cs-kpis" id="pair-kpis" data-source="paired_sel">
+      <div class="cs-kpi"><span class="cs-label">Selected scenario: runs where it prevented a global outbreak</span><span class="cs-big dash-skeleton" data-draw="pair-kpi" data-source="paired_sel" data-field="prevented" data-row="0">—</span><span class="cs-sub">caused one its twin did not have: <span class="dash-skeleton" data-draw="pair-kpi" data-source="paired_sel" data-field="added" data-row="0">—</span></span></div>
+      <div class="cs-kpi"><span class="cs-label">Infections averted per run, median (millions)</span><span class="cs-big dash-skeleton" data-draw="pair-kpi" data-source="paired_sel" data-field="averted_q50" data-row="0">—</span><span class="cs-sub">mean <span class="dash-skeleton" data-draw="pair-kpi" data-source="paired_sel" data-field="averted_mean" data-row="0">—</span> million</span></div>
+      <div class="cs-kpi"><span class="cs-label">Runs with fewer infections than their twin</span><span class="cs-big dash-skeleton" data-draw="pair-kpi" data-source="paired_sel" data-field="p_fewer" data-row="0">—</span></div>
+      <div class="cs-kpi"><span class="cs-label">Relative reduction in infections, median run</span><span class="cs-big dash-skeleton" data-draw="pair-kpi" data-source="paired_sel" data-field="rel_red_q50" data-row="0">—</span></div>
+    </div>
+    <p class="cs-note">Paired comparisons: run <i>r</i> has the same random seed in every scenario, and Targeted Travel Restrictions Only with no reduction changes nothing, so it is each run's no-intervention twin at the same threshold. Twins share their randomness until the intervention changes the epidemic, so pairing sharpens comparisons without making them exact counterfactuals.</p>
+    <div class="cs-grid2">
+      <div class="cs-card" id="pair-prevented-card">
+        <h2>Runs where the strategy prevented a global outbreak</h2>
+        <p class="cs-note">Global without intervention, not with it, at the selected source and <span data-draw="x-name" data-form="other"></span>, by <span data-draw="x-name"></span>. The tooltip also gives runs where the intervention caused one its twin did not have.</p>
+        <div class="cs-row">
+          <label class="cs-ctl">X axis
+            <select class="dash-select" data-param="x_pair_prevented_card" aria-label="X axis">
+              <option value="cut">Travel reduction</option>
+              <option value="threshold">Trigger threshold</option>
+            </select></label>
+          <label class="cs-ctl">X scale
+            <select class="dash-select" data-param="xs_pair_prevented_card" aria-label="X scale">
+              <option value="linear">Linear</option>
+              <option value="log">Log</option>
+              <option value="even">Even steps</option>
+            </select></label>
+        </div>
+        <div class="cs-chart dash-skeleton" data-draw="pair-prevented" data-source="outcomes"></div>
+      </div>
+      <div class="cs-card" id="pair-averted-card">
+        <h2>Infections averted per run, median</h2>
+        <p class="cs-note">Millions over 730 days, against each run's twin, on a log scale so the small effects of travel restrictions alone are visible next to the large effects of mitigation. The tooltip gives the median and, in brackets, the middle half of runs.</p>
+        <div class="cs-row">
+          <label class="cs-ctl">X axis
+            <select class="dash-select" data-param="x_pair_averted_card" aria-label="X axis">
+              <option value="cut">Travel reduction</option>
+              <option value="threshold">Trigger threshold</option>
+            </select></label>
+          <label class="cs-ctl">X scale
+            <select class="dash-select" data-param="xs_pair_averted_card" aria-label="X scale">
+              <option value="linear">Linear</option>
+              <option value="log">Log</option>
+              <option value="even">Even steps</option>
+            </select></label>
+        </div>
+        <div class="cs-chart dash-skeleton" data-draw="pair-averted" data-source="outcomes"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cs-section" id="summary">
+    <div class="cs-card" id="epi-panels-card">
+      <h2>New infections per week</h2>
+      <div class="cs-row">
+        <div class="cs-seg" role="group" aria-label="Show new infections in">
+          <button type="button" data-set-param="epi_where" data-value="src">Source country</button><button type="button" data-set-param="epi_where" data-value="world">World</button>
+        </div>
+      </div>
+      <p class="cs-note">All strategies at the selected source, reduction and threshold; the selected one is thicker with its middle 50% of runs shaded, and no intervention is dashed. The grey band marks when the first intervention switched on. Source country: median run. World: mean over runs (medians need the <code>--totals</code> export).</p>
+      <div class="cs-chart dash-skeleton" data-draw="epi-panels" data-source="outcomes"></div>
+    </div>
+    <div class="cs-card" id="ar-map-card">
+      <h2>Share of each country infected over time</h2>
+      <div class="cs-row">
+        <div class="cs-seg" role="group" aria-label="Scenario on the map">
+          <button type="button" data-set-param="ar_which" data-value="selected">Selected scenario</button><button type="button" data-set-param="ar_which" data-value="none">No intervention</button>
+        </div>
+      </div>
+      <div class="cs-chart dash-skeleton" data-draw="armap" data-source="outcomes"></div>
+      <p class="cs-note">Share of each country infected so far, averaged over all 500 runs (runs that die out count as zero). One colour scale for every scenario. Between weeks the values are interpolated from when each country reached 10–90% of its final attack rate.</p>
+    </div>
+  </section>
+
+  <section class="cs-section" id="sources" hidden>
+    <p class="cs-note">One line per source (the selected one thicker), at the selected strategy, reduction and threshold. With per-100k triggers, sources line up at the same rate per 100k, which is a different number of cases in each country.</p>
+    <div class="cs-card cs-srcmap" id="src-map">
+      <h2>Where the sources are</h2>
+      <p class="cs-note">Each source at its airport, in the colour of its line in the charts below; the selected source is larger and bold, with its country outlined. Click a dot or a row to select that source.</p>
+      <div class="cs-chart dash-skeleton" data-draw="src-map" data-source="outcomes countries_geo world_shapes"></div>
+    </div>
+    <div class="cs-row">
+      <label class="cs-ctl">Global outbreak: more than
+        <span class="cs-ctl-inline">
+          <select class="dash-select" data-param="cutoff" data-num aria-label="Outbreak cutoff">
+            <option value="1">1%</option><option value="2">2%</option><option value="3">3%</option><option value="5">5%</option>
+            <option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option>
+          </select>
+          of
+          <select class="dash-select" data-param="measure" aria-label="Outbreak measure">
+            <option value="pb">basins infected</option>
+            <option value="pc">countries reached</option>
+          </select>
+        </span></label>
+    </div>
+    <div class="cs-card" id="src-profile">
+      <h2>Each source <span data-draw="src-profile-head"></span></h2>
+      <p class="cs-note">Days and cases follow the selected threshold (days leave out a source not run at it, and so does the selected scenario). Travellers: mean over the first 150 days. Days: median over the runs that passed the threshold.</p>
+      <div class="cs-row">
+        <label class="cs-ctl">Show
+          <select class="dash-select" data-param="src_profile_view" aria-label="Scenario">
+            <option value="none">No intervention</option>
+            <option value="selected">Selected scenario</option>
+          </select></label>
+      </div>
+      <div class="cs-three">
+        <div class="cs-sub-chart"><h3>Infected travellers leaving the source (150 days)</h3><div class="cs-chart cs-short dash-skeleton" data-draw="src-profile" data-metric="exported_mean" data-source="outcomes"></div></div>
+        <div class="cs-sub-chart"><h3>Days until the source country passes the threshold</h3><div class="cs-chart cs-short dash-skeleton" data-draw="src-profile" data-metric="days" data-source="outcomes"></div></div>
+        <div class="cs-sub-chart"><h3>What the threshold means in each source country</h3><div class="cs-chart cs-short dash-skeleton" data-draw="src-profile" data-metric="cases" data-source="outcomes countries_geo"></div></div>
+      </div>
+    </div>
+    <div class="cs-grid2 cs-pair cs-align">
+      <div class="cs-card" id="risk-sources">
+        <h2>Global outbreak by <span data-draw="x-name"></span></h2>
+        <p class="cs-note">Uses the line-plot scale chosen on the Summary tab.</p>
+        <div class="cs-row">
+          <label class="cs-ctl">X axis
+            <select class="dash-select" data-param="x_risk_sources" aria-label="X axis">
+              <option value="cut">Travel reduction</option>
+              <option value="threshold">Trigger threshold</option>
+            </select></label>
+          <label class="cs-ctl">X scale
+            <select class="dash-select" data-param="xs_risk_sources" aria-label="X scale">
+              <option value="linear">Linear</option>
+              <option value="log">Log</option>
+              <option value="even">Even steps</option>
+            </select></label>
+        </div>
+        <div class="cs-chart dash-skeleton" data-draw="src-lines" data-source="outcomes"></div>
+      </div>
+      <div class="cs-card" id="risk-grid">
+        <h2>Every source and strategy</h2>
+        <p class="cs-note">Percentage of runs with a global outbreak at the selected reduction and threshold. Columns are the sources by airport: EZE Buenos Aires, ADL Adelaide, AXT Akita, MUC Munich, NBO Nairobi, STL St. Louis. Click a cell to select it.</p>
+        <div class="cs-chart cs-short dash-skeleton" data-draw="src-grid" data-source="outcomes"></div>
+      </div>
+      <div class="cs-card" id="src-action">
+        <h2>When the first intervention switches on</h2>
+        <p class="cs-note">Median day across runs where one switched on, at the selected reduction, for the thresholds run for every source. How fast each source reaches a threshold.</p>
+        <div class="cs-row">
+          <label class="cs-ctl">X scale
+            <select class="dash-select" data-param="xs_src_action" aria-label="X scale">
+              <option value="log">Log</option>
+              <option value="linear">Linear</option>
+            </select></label>
+        </div>
+        <div class="cs-chart dash-skeleton" data-draw="src-metric" data-metric="action" data-source="outcomes"></div>
+      </div>
+      <div class="cs-card" id="src-imports">
+        <h2>Importations per run, first 150 days</h2>
+        <p class="cs-note">Infected travellers arriving in another country, by <span data-draw="x-name"></span>. Log scale.</p>
+        <div class="cs-row">
+          <label class="cs-ctl">X axis
+            <select class="dash-select" data-param="x_src_imports" aria-label="X axis">
+              <option value="cut">Travel reduction</option>
+              <option value="threshold">Trigger threshold</option>
+            </select></label>
+          <label class="cs-ctl">X scale
+            <select class="dash-select" data-param="xs_src_imports" aria-label="X scale">
+              <option value="linear">Linear</option>
+              <option value="log">Log</option>
+              <option value="even">Even steps</option>
+            </select></label>
+        </div>
+        <div class="cs-chart dash-skeleton" data-draw="src-metric" data-metric="imports" data-source="outcomes"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cs-section" id="importations" hidden>
+    <p class="cs-note">Importations are infected travellers arriving in another country, counted over the first 150 days (weeks 1–22), the days the runs saved, as means over all 500 runs. The selected scenario is the strategy and travel reduction at the top of the page, at the selected source and threshold.</p>
+    <div class="cs-card" id="imp-map">
+      <h2>Where the epidemic goes</h2>
+      <div class="cs-row">
+        <label class="cs-ctl">Show on map
+          <select class="dash-select" data-param="map_which" aria-label="Map scenario">
+            <option value="selected">Selected scenario</option>
+            <option value="change">Change from comparison</option>
+          </select></label>
+        <label class="cs-ctl" data-show-if="map_which=change">Compare with strategy
+          <select class="dash-select" data-param="cmp_strategy" aria-label="Comparison strategy">
+            <option value="A">Targeted Travel Restrictions Only</option><option value="B">Targeted Travel Restrictions + Source Mitigation</option><option value="C">Targeted Travel Restrictions + Global Mitigation</option>
+            <option value="D">Blanket Travel Restrictions Only</option><option value="E">Blanket Travel Restrictions + Source Mitigation</option><option value="F">Blanket Travel Restrictions + Global Mitigation</option>
+          </select></label>
+        <label class="cs-ctl" data-show-if="map_which=change">at travel reduction
+          <select class="dash-select" data-param="cmp_cut" data-num aria-label="Comparison travel reduction">
+            <option value="0">0%</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option>
+            <option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="99">99%</option>
+          </select></label>
+        <label class="cs-ctl" data-show-if="map_which=change">Change in
+          <select class="dash-select" data-param="map_change" aria-label="Change in">
+            <option value="share">Share of importations</option>
+            <option value="count">Importations per run</option>
+          </select></label>
+        <label class="cs-ctl" data-show-if="map_which!=change">Colour countries by
+          <select class="dash-select" data-param="map_metric" aria-label="Map colour">
+            <option value="spread">Spread over time (animated)</option>
+            <option value="reached">Share of runs reaching it</option>
+            <option value="arrival">Median arrival day</option>
+            <option value="imports">Importations per run</option>
+          </select></label>
+        <label class="cs-ctl">Routes on map
+          <select class="dash-select" data-param="map_routes" data-num aria-label="Routes on map">
+            <option value="15">Busiest 15</option>
+            <option value="30">Busiest 30</option>
+            <option value="60">Busiest 60</option>
+          </select></label>
+      </div>
+      <div class="cs-chart dash-skeleton" data-draw="map" data-source="outcomes"></div>
+      <p class="cs-note">Lines: the busiest routes over the first 150 days, wider for more. In the animation, countries fill in as the share of runs reaching them grows (estimated from arrival-day quartiles), and each route draws in over 5 days from its destination's median arrival day; the export has no per-run or per-route timing. “Change from comparison” is one still map of the selected scenario against the comparison: the routes that changed most, orange for more and blue for less, and countries shaded by how much earlier (orange) or later (blue) their median arrival day is; point at a route or country for both values. Interventions lower importations on nearly every route, so “Share of importations” shows where the remaining traffic moved and “Importations per run” which routes lost most. Each scenario keeps only its 60 busiest routes, so a route outside one scenario's 60 counts as 0 there.</p>
+    </div>
+    <div class="cs-group-head" id="imp-cuts-head">
+      <h2>Across scenarios</h2>
+      <p class="cs-note">The figures: the selected strategy and travel reduction against no intervention (Targeted Travel Restrictions Only with no reduction), so they include any mitigation; importations cover the first 150 days. The charts: every travel reduction or every trigger threshold, chosen in each chart, with the other at its selected value.</p>
+    </div>
+    <div class="cs-kpis" id="cut-stats" data-draw="cut-stats" data-source="outcomes"></div>
+    <div class="cs-grid2 cs-align">
+      <div class="cs-card" id="imp-width">
+        <h2>Who exports importations, and how widely</h2>
+        <p class="cs-note">First 150 days, at the selected <span data-draw="x-name" data-form="other"></span>. Who exports: the selected strategy’s importations by the country the infected traveller flew from, the source or any other. How widely: a line per strategy, the selected one thicker; a route or exporting country counts when it carries an infected traveller in at least 5% of runs.</p>
+        <div class="cs-row">
+          <label class="cs-ctl">Show
+            <select class="dash-select" data-param="net_metric" aria-label="Measure">
+              <option value="share">Who exports: share of importations</option>
+              <option value="count">Who exports: importations per run</option>
+              <option value="routes">How widely: flight routes in use</option>
+              <option value="exporters">How widely: countries exporting, besides the source</option>
+            </select></label>
+          <label class="cs-ctl">X axis
+            <select class="dash-select" data-param="x_imp_width" aria-label="X axis">
+              <option value="cut">Travel reduction</option>
+              <option value="threshold">Trigger threshold</option>
+            </select></label>
+          <label class="cs-ctl">X scale
+            <select class="dash-select" data-param="xs_imp_width" aria-label="X scale">
+              <option value="linear">Linear</option>
+              <option value="log">Log</option>
+              <option value="even">Even steps</option>
+            </select></label>
+        </div>
+        <div class="cs-chart dash-skeleton" data-draw="imp-width" data-source="outcomes"></div>
+      </div>
+      <div class="cs-card" id="region-shift">
+        <h2>How importations shift between destination regions</h2>
+        <p class="cs-note">Share of all importations landing in each region (UN subregion), by <span data-draw="x-name"></span> at the selected strategy and <span data-draw="x-name" data-form="other"></span>.</p>
+        <div class="cs-row">
+          <label class="cs-ctl">X axis
+            <select class="dash-select" data-param="x_region_shift" aria-label="X axis">
+              <option value="cut">Travel reduction</option>
+              <option value="threshold">Trigger threshold</option>
+            </select></label>
+          <label class="cs-ctl">X scale
+            <select class="dash-select" data-param="xs_region_shift" aria-label="X scale">
+              <option value="linear">Linear</option>
+              <option value="log">Log</option>
+              <option value="even">Even steps</option>
+            </select></label>
+        </div>
+        <div class="cs-chart dash-skeleton" data-draw="region-shift" data-source="regions outcomes"></div>
+      </div>
+    </div>
+
+    <div class="cs-group-head" id="imp-compare-head">
+      <h2>Selected scenario against a comparison</h2>
+      <p class="cs-note">Both at the selected source and threshold. Targeted Travel Restrictions Only with no reduction, the default comparison, is the same as no intervention. The map's “Change from comparison” uses the same comparison.</p>
+      <div class="cs-row cs-compare" id="imp-compare">
+        <label class="cs-ctl">Compare with strategy
+          <select class="dash-select" data-param="cmp_strategy" aria-label="Comparison strategy">
+            <option value="A">Targeted Travel Restrictions Only</option><option value="B">Targeted Travel Restrictions + Source Mitigation</option><option value="C">Targeted Travel Restrictions + Global Mitigation</option>
+            <option value="D">Blanket Travel Restrictions Only</option><option value="E">Blanket Travel Restrictions + Source Mitigation</option><option value="F">Blanket Travel Restrictions + Global Mitigation</option>
+          </select></label>
+        <label class="cs-ctl">at travel reduction
+          <select class="dash-select" data-param="cmp_cut" data-num aria-label="Comparison travel reduction">
+            <option value="0">0%</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option>
+            <option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="99">99%</option>
+          </select></label>
+        <label class="cs-ctl">Change in
+          <select class="dash-select" data-param="map_change" aria-label="Change in">
+            <option value="share">Share of importations</option>
+            <option value="count">Importations per run</option>
+          </select></label>
+      </div>
+    </div>
+    <div class="cs-kpis" id="imp-kpis" data-source="imp_kpis">
+      <div class="cs-kpi"><span class="cs-label">Importations per run</span><span class="cs-big dash-skeleton" data-draw="kpi" data-source="imp_kpis" data-field="imp_total" data-where="which=selected">—</span><span class="cs-sub">comparison <span class="dash-skeleton" data-draw="kpi" data-source="imp_kpis" data-field="imp_total" data-where="which=comparison">—</span></span></div>
+      <div class="cs-kpi"><span class="cs-label">Exported by the seed country</span><span class="cs-big dash-skeleton" data-draw="kpi" data-source="imp_kpis" data-field="from_seed_share" data-where="which=selected">—</span><span class="cs-sub">comparison <span class="dash-skeleton" data-draw="kpi" data-source="imp_kpis" data-field="from_seed_share" data-where="which=comparison">—</span></span></div>
+      <div class="cs-kpi"><span class="cs-label">Routes used in at least 5% of runs</span><span class="cs-big dash-skeleton" data-draw="kpi" data-source="imp_kpis" data-field="routes_used" data-where="which=selected">—</span><span class="cs-sub">comparison <span class="dash-skeleton" data-draw="kpi" data-source="imp_kpis" data-field="routes_used" data-where="which=comparison">—</span></span></div>
+      <div class="cs-kpi"><span class="cs-label">Other countries exporting (5% of runs)</span><span class="cs-big dash-skeleton" data-draw="kpi" data-source="imp_kpis" data-field="exporters_used" data-where="which=selected">—</span><span class="cs-sub">comparison <span class="dash-skeleton" data-draw="kpi" data-source="imp_kpis" data-field="exporters_used" data-where="which=comparison">—</span></span></div>
+      <div class="cs-kpi"><span class="cs-label">Largest other exporter</span><span class="cs-big dash-skeleton" data-draw="kpi" data-source="imp_kpis" data-field="top_hub" data-where="which=selected">—</span><span class="cs-sub"><span class="dash-skeleton" data-draw="kpi" data-source="imp_kpis" data-field="top_hub_share" data-where="which=selected">—</span> of importations; comparison <span class="dash-skeleton" data-draw="kpi" data-source="imp_kpis" data-field="top_hub" data-where="which=comparison">—</span></span></div>
+    </div>
+    <div class="cs-grid2">
+      <div class="cs-card" id="imp-route-change">
+        <h2>Busiest routes: change from the comparison</h2>
+        <p class="cs-note">The 15 country-to-country routes that changed most. Each scenario keeps its 25 busiest routes, so a route outside one of them counts as 0 there. Point at a bar for both values.</p>
+        <div class="cs-chart dash-skeleton" data-draw="cmp-change" data-metric="routes" data-source="routes outcomes"></div>
+      </div>
+      <div class="cs-card" id="imp-region-change">
+        <h2>Where importations land: change from the comparison</h2>
+        <p class="cs-note">The 12 destination regions (UN subregions) that changed most. Point at a bar for both values.</p>
+        <div class="cs-chart dash-skeleton" data-draw="cmp-change" data-metric="regions" data-source="regions outcomes"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cs-section cs-about" id="about" hidden>
+    <div class="cs-card">
+      <h2>What this dashboard shows</h2>
+      <p>How well travel restrictions and transmission mitigation, alone and together, keep an outbreak seeded in one city from becoming a global outbreak, and how they change the way it spreads between countries. Every figure is a summary of 500 stochastic runs of each scenario.</p>
+    </div>
+    <div class="cs-grid2">
+      <div class="cs-card">
+        <h2>The model</h2>
+        <ul>
+          <li><b>Engine:</b> gleampy, a reimplementation of the GLEaM global metapopulation model (Balcan et al. 2010; the 2020 GLEaM methodology).</li>
+          <li><b>Geography:</b> the road_gleam database: 3,253 subpopulations (basins) around airports. Runs use 3,167 of them in 229 countries; basins under 100 people, and a few remote airports with more daily departures than residents, are left out.</li>
+          <li><b>Mixing:</b> five age groups (0–4, 5–17, 18–49, 50–64, 65+), with each basin's own contact matrix.</li>
+          <li><b>Mobility:</b> daily commuting reshapes where people are exposed but never moves them; air travel moves passengers, infected or not, between basins once a day on the seasonal flight network (2026 update, four seasons).</li>
+          <li><b>Disease:</b> SEIR, with a 2-day latent period, a 3-day infectious period and R<sub>0</sub> = 1.5 in every basin (each basin's transmissibility set from its own contact matrix). No seasonal forcing.</li>
+          <li><b>Runs:</b> 730 days from 1 January 2026, stochastic, 12 time steps per day.</li>
+        </ul>
+      </div>
+      <div class="cs-card">
+        <h2>Sources</h2>
+        <p>Each source is seeded with 10 infectious people in its airport's basin on day 1.</p>
+        <table class="cs-about-table">
+          <thead><tr><th>Source</th><th>Airport</th><th>Country</th></tr></thead>
+          <tbody>
+            <tr><td>Buenos Aires</td><td>EZE</td><td>Argentina</td></tr>
+            <tr><td>Adelaide</td><td>ADL</td><td>Australia</td></tr>
+            <tr><td>Akita</td><td>AXT</td><td>Japan</td></tr>
+            <tr><td>Munich</td><td>MUC</td><td>Germany</td></tr>
+            <tr><td>Nairobi</td><td>NBO</td><td>Kenya</td></tr>
+            <tr><td>St. Louis</td><td>STL</td><td>United States</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cs-card">
+      <h2>The strategies</h2>
+      <p>Every intervention waits for a trigger: the cumulative number of new cases in the source country (people becoming infectious; the 10 seeds do not count) passing the threshold. Once on, it stays on for the rest of the run. A travel reduction multiplies the passengers on each affected flight route, in both directions, by one minus the reduction (99% leaves 1%); commuting is never restricted. Mitigation lowers transmissibility in a country until its own R<sub>0</sub> is 0.8 (never raising it).</p>
+      <ul class="cs-strats" data-draw="strat-list"></ul>
+    </div>
+    <div class="cs-grid2">
+      <div class="cs-card">
+        <h2>Scenarios</h2>
+        <ul>
+          <li><b>Strategies:</b> the six above.</li>
+          <li><b>Travel reductions:</b> 0, 25, 50, 75, 85, 90, 95 and 99%.</li>
+          <li><b>Trigger thresholds,</b> in two sets of runs:
+            <ul>
+              <li><b>Absolute cases:</b> 0, 50, 100, 250, 500, 750 and 1,000 cases.</li>
+              <li><b>Cases per 100k</b> of the source country's population: 0, 0.1, 0.3, 0.5, 1, 2.5, 5, 7.5 and 10 for every source, plus extra values for some (marked with a star in the threshold list).</li>
+            </ul></li>
+          <li><b>Runs:</b> 500 per scenario. Run <i>r</i> uses the same random seed in every scenario, so each run has a twin under every other strategy.</li>
+          <li><b>No intervention:</b> Targeted Travel Restrictions Only with no reduction changes nothing, so it serves as the no-intervention scenario.</li>
+        </ul>
+      </div>
+      <div class="cs-card">
+        <h2>Measures</h2>
+        <ul>
+          <li><b>Global outbreak:</b> more than a chosen share of the 3,167 basins infected, or of the 228 countries beyond the source reached, by the end of the run. The engine's own flag is more than 5% of basins.</li>
+          <li><b>Prevented outbreaks and infections averted:</b> each run against its no-intervention twin.</li>
+          <li><b>Importations:</b> infected travellers arriving in another country, over the first 150 days (the days the runs saved importations for), as means over all runs.</li>
+          <li><b>Arrival:</b> the first day a country holds an infected (exposed or infectious) person, summarised by its quartiles among the runs that reach it.</li>
+          <li><b>Uncertainty:</b> shares of runs carry a 95% Wilson interval in the tooltips; the source country's epidemic curves show the median and middle 50% of runs, the world's the mean over runs.</li>
+          <li><b>Map animations</b> are estimated from summary statistics (arrival quartiles; weekly attack-rate quantiles), since the exported data has no per-run timing.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="cs-note">Country outlines: Natural Earth 1:110m. Made by <code>examples/dashboard_data.py</code> from the slim study exports.</p>
+  </section>
+</div>
+
+<p class="cs-site-foot">Static copy of the controllability study dashboard. Data: summaries of 500 runs per scenario from the gleampy controllability studies.</p>
+</div>
+<script src="charts.js"></script>
+<script src="views.js"></script>
+<script src="views2.js"></script>
+<script src="views3.js"></script>
+<script src="views4.js"></script>
+</body>
+</html>
