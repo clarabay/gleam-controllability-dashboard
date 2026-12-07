@@ -84,6 +84,9 @@
 .cs-srctable tr.cs-sel-row td { font-weight: 600; }
 .cs-srctable small { color: var(--color-fg-muted); }
 :root { --cs-s0: #17a398; --cs-s1: #c9504a; --cs-s2: #8aa22a; --cs-s3: #a8743f; --cs-s4: #7286a6; --cs-s5: #8c8c8c; } /* the sources' colours, readable on light and dark */
+.cs-ramp { display: flex; align-items: center; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--cds-text-secondary); }
+.cs-ramp-na { display: inline-flex; align-items: center; gap: 6px; }
+.cs-ramp-na-box { width: 14px; height: 10px; border-radius: 2px; background: var(--cds-chart-grid); opacity: 0.4; }
 .cs-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 @media (max-width: 640px) { .cs-pair { grid-template-columns: minmax(0, 1fr); } }
 .cs-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-md) var(--cds-gap-lg); min-width: 0; }

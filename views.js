@@ -126,6 +126,7 @@ dash.draw('heat', (el) => {
     });
     return;
   }
+  el.append(CS.ramp('Share of runs with a global outbreak'));
   const grid = CS.div('cs-heat-grid'); el.append(grid);
   const panels = CS.STRATS.map((s) => { const d = CS.div('cs-heat-panel'); d.append(CS.div('cs-heat-title', CS.sname(s))); grid.append(d); return d; });
   panels.forEach((panel, i) => {

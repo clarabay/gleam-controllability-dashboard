@@ -146,6 +146,22 @@
       if (l < last + 6 || (!isLast && r > lastL - 6)) n.setAttribute('visibility', 'hidden'); else last = r;
     });
   };
+  // The colour scale of CS.grid's cells: a 0-100% ramp in the first colour, as the cells shade it, and the
+  // 'not run' grey.
+  CS.ramp = (title) => {
+    const d = CS.div('cs-ramp'), W = 220, H = 10, id = `cs-ramp-${Math.random().toString(36).slice(2)}`;
+    d.append(CS.div('cs-ramp-title', title));
+    const svg = d3.select(d).append('svg').attr('width', W + 32).attr('height', H + 18).attr('role', 'img').attr('aria-label', `${title}: colour scale from 0% to 100%`);
+    const g = svg.append('defs').append('linearGradient').attr('id', id);
+    g.append('stop').attr('offset', '0%').style('stop-color', CS.color(0)).style('stop-opacity', 0.06);
+    g.append('stop').attr('offset', '100%').style('stop-color', CS.color(0)).style('stop-opacity', 1);
+    svg.append('rect').attr('x', 16).attr('width', W).attr('height', H).attr('rx', 2).attr('fill', `url(#${id})`);
+    svg.append('g').attr('class', 'cs-axis').selectAll('text').data([0, 0.25, 0.5, 0.75, 1]).join('text')
+      .attr('x', (v) => 16 + v * W).attr('y', H + 14).attr('text-anchor', 'middle').text(d3.format('.0%'));
+    const na = CS.div('cs-ramp-na'); na.append(Object.assign(document.createElement('span'), { className: 'cs-ramp-na-box' }), 'Not run');
+    d.append(na);
+    return d;
+  };
   CS.div = (cls, text) => { const d = document.createElement('div'); if (cls) d.className = cls; if (text != null) d.textContent = text; return d; };
   CS.message = (el, text) => { el.classList.remove('dash-skeleton'); el.replaceChildren(); const p = document.createElement('p'); p.className = 'cs-msg'; p.textContent = text; el.append(p); };
   // true when the chart cannot draw yet; shows a placeholder or a failure message in its place
